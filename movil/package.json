@@ -19,6 +19,6 @@
     "alcancia-carpeta": "file:plugins/carpeta"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.6.9"
+    "@capacitor/cli": "9.2.0"
   }
 }
