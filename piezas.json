@@ -13,9 +13,10 @@
    }
   },
   "ia": {
-   "version": "0.6.3",
+   "version": "0.8.1",
    "archivos": {
-    "bin/ia.py": "36d6df8fb3097e149e15174406e7d8fd82a4a4c9cac4b2ba8b2505ecb4dcdfef"
+    "bin/ia.py": "519ff39d336e358abc696cd500435f4c00a9aac27186d362c98dcfaf597375ee",
+    "escritorio/src/pieza/ia.rs": "369ffaa6ec3df71752ce4d478224486200d181a679a8bed9e2231c7162bbcd43"
    },
    "ficha": {
     "requiere": [
@@ -23,37 +24,6 @@
     ],
     "permisos": {},
     "red": []
-   },
-   "acciones": {
-    "probarIA": {
-     "script": "ia.py",
-     "args": [
-      "probar"
-     ],
-     "entrada": "archivo",
-     "datos": {
-      "ia": {
-       "tipo": "enum",
-       "valores": [
-        "claude",
-        "codex",
-        "gemini"
-       ]
-      }
-     },
-     "responde": "iaProbada",
-     "limite": 150
-    },
-    "listaIA": {
-     "script": "ia.py",
-     "args": [
-      "lista"
-     ],
-     "entrada": null,
-     "datos": {},
-     "responde": "iaLista",
-     "limite": 30
-    }
    }
   },
   "i18n": {
@@ -106,9 +76,10 @@
    }
   },
   "red": {
-   "version": "0.2.0",
+   "version": "0.3.0",
    "archivos": {
-    "bin/red.py": "2f593085c352e52383fa4982e367827e2a794495cf29076d25085ec8349c6a6f"
+    "bin/red.py": "2f593085c352e52383fa4982e367827e2a794495cf29076d25085ec8349c6a6f",
+    "escritorio/src/pieza/red.rs": "b228aba7d3dff1cf2795ee87f07bc3a57ce0c1839ed04538e60ce839a740d4e6"
    },
    "ficha": {
     "requiere": [
@@ -130,9 +101,10 @@
    }
   },
   "actualizaciones": {
-   "version": "0.4.0",
+   "version": "0.5.2",
    "archivos": {
-    "escritorio/src/pieza/actualizaciones.rs": "f75ebd8ebdfd8fda468cf8c613ea3509784e3cb3a5fe66c8be60ab32cf5f866f"
+    "app/Sources/PiezaActualizaciones/Actualizaciones.swift": "ab8c92a4ce314a388cbc0975f7b25d4fb4a8ad6fdbca6da60e3bcb0a4426e144",
+    "escritorio/src/pieza/actualizaciones.rs": "e241b86c0f678c0f7cd1fd21dcf290a45f46506ac75c000e5f8b6c75b6d8116c"
    },
    "ficha": {
     "requiere": [],
@@ -220,7 +192,7 @@
    ]
   },
   "empaquetado": {
-   "version": "0.2.0",
+   "version": "0.2.2",
    "archivos": {
     "herramientas/python.lock": "a038e911e34657048ee048b563506591fc62fdeaa08fb071926b54da57b75d42"
    },
@@ -230,13 +202,6 @@
     ],
     "permisos": {},
     "red": []
-   },
-   "generados": {
-    ".github/workflows/publicar.yml": "ee3f078c4c274ad1c0a65c69990625ee01c60b3b449381365dd859a372d5b492",
-    "build.sh": "495f4116ac3073f57031a51b2ed5418ec116b1b47b8defc64dcc05f3d3623c75",
-    "escritorio/herramientas/preparar.sh": "bd8b77d8b004c63b3f82c5320fcb61c4d97f6d113ac0ce7dbe489fc568cfadeb",
-    "herramientas/empaquetar.sh": "f9df506f8b00410c5cdc3316ebfe0f81a6fde2d9fe7ad682fcd790d4b3014fc6",
-    "instalar.sh": "5ef0e76cf13f4280cc5907a5792eb47e06a3f394ab21c01c9f47545d69345ad7"
    }
   }
  }
