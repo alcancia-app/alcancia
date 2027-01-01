@@ -3,6 +3,7 @@ usan una carpeta temporal (ALCANCIA_CARPETA) y una IA falsa en el PATH (pruebas/
 
 Uso: python3 pruebas/test_python.py
 """
+import csv
 import json
 import os
 import shutil
@@ -2390,6 +2391,104 @@ class Piezas(unittest.TestCase):
                              f"No encontré {ia.nombre()} en este computador. Revisa en Ajustes → Tu IA.")
         finally:
             ia.comando = antes
+
+
+
+class EjemploPlanilla(unittest.TestCase):
+    def setUp(self):
+        self.temporal = tempfile.TemporaryDirectory(dir=TMP)
+        self.addCleanup(self.temporal.cleanup)
+        self.carpeta = os.path.join(self.temporal.name, "datos")
+        self.salida = os.path.join(self.temporal.name, "salida")
+        os.makedirs(os.path.join(self.carpeta, "movimientos"))
+        os.makedirs(self.salida)
+        self.mes = "2026-10"
+        self.archivo = os.path.join(self.salida, f"alcancia-{self.mes}.csv")
+        self.env = dict(os.environ, ALCANCIA_CARPETA=self.carpeta)
+        for nombre, valor in (
+            ("categorias.json", [{"id": "comida", "nombre": "Comida", "emoji": "🍎"}, {"id": "salud", "nombre": "Salud", "emoji": "♥"}]),
+            ("presupuesto.json", {"moneda": "CLP", "mensual": {"comida": 100, "salud": 25.5}}),
+        ):
+            with open(os.path.join(self.carpeta, nombre), "w", encoding="utf-8") as f:
+                json.dump(valor, f, ensure_ascii=False)
+        self.movimientos = os.path.join(self.carpeta, "movimientos", f"{self.mes}.csv")
+        with open(self.movimientos, "w", encoding="utf-8", newline="") as f:
+            escritor = csv.writer(f)
+            escritor.writerow(["id", "fecha", "descripcion", "monto", "moneda", "categoria", "cuenta", "origen", "nota", "cuotas"])
+            escritor.writerows([
+                ["1", "2026-10-01", "Comida; prueba", "-10.25", "CLP", "comida", "cuenta-prueba", "prueba", "nota, prueba", ""],
+                ["2", "2026-10-02", "Devolución", "2.10", "CLP", "comida", "cuenta-prueba", "prueba", "", ""],
+                ["3", "2026-10-03", "Otra moneda", "-1.20", "USD", "comida", "cuenta-prueba", "prueba", "", ""],
+                ["4", "2026-10-04", "=SUM(1,1)", "-0.10", "CLP", "otra", "cuenta-prueba", "prueba", "  +texto", "2"],
+                ["5", "2026-10-05", "Sin categoría", "2.00", "CLP", "", "cuenta-prueba", "prueba", "", ""],
+            ])
+
+    def ejecutar(self, *args):
+        return subprocess.run([sys.executable, os.path.join(RAIZ, "ejemplos", "mes_a_planilla.py"), *args],
+                              cwd=self.salida, env=self.env, capture_output=True, text=True)
+
+    def leer(self, separador=";"):
+        with open(self.archivo, encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f, delimiter=separador))
+
+    def test_resumen_local_por_categoria_y_moneda(self):
+        with open(self.movimientos, "rb") as f:
+            original = f.read()
+        r = self.ejecutar(self.mes)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        filas = self.leer()
+        self.assertEqual(len(filas), 10)
+        self.assertEqual(filas[0]["categoria"], "🍎 Comida")
+        self.assertEqual((filas[0]["descripcion"], filas[0]["monto"], filas[0]["nota"]), ("Comida; prueba", "-10,25", "nota, prueba"))
+        self.assertEqual(filas[3]["descripcion"], "'=SUM(1,1)")
+        self.assertEqual(filas[3]["nota"], "'  +texto")
+        resumen = {(f["categoria"], f["moneda"]): (f["monto"], f["presupuesto"]) for f in filas if f["descripcion"] == "Total neto"}
+        self.assertEqual(resumen, {("🍎 Comida", "CLP"): ("-8,15", "100"), ("🍎 Comida", "USD"): ("-1,20", ""),
+                                   ("♥ Salud", "CLP"): ("0", "25,5"), ("otra", "CLP"): ("-0,10", ""), ("Sin categoría", "CLP"): ("2,00", "")})
+        with open(self.movimientos, "rb") as f:
+            self.assertEqual(f.read(), original)
+        if os.name != "nt":
+            self.assertEqual(stat.S_IMODE(os.stat(self.archivo).st_mode), 0o600)
+
+    def test_formato_ingles(self):
+        r = self.ejecutar(self.mes, "--ingles")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        filas = self.leer(",")
+        self.assertEqual(filas[0]["monto"], "-10.25")
+        self.assertEqual(filas[0]["nota"], "nota, prueba")
+        self.assertTrue(any(f["monto"] == "-8.15" for f in filas))
+
+    def test_no_sobrescribe_planilla_existente(self):
+        with open(self.archivo, "w", encoding="utf-8") as f:
+            f.write("contenido anterior")
+        r = self.ejecutar(self.mes)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("ya existe", r.stderr)
+        with open(self.archivo, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "contenido anterior")
+
+    def test_mes_invalido_y_mes_ausente(self):
+        for mes in ("2026-13", "../datos", "2026-11"):
+            r = self.ejecutar(mes)
+            self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(os.listdir(self.salida), [])
+
+    def test_metadatos_ausentes_conservan_ids(self):
+        for nombre in ("categorias.json", "presupuesto.json"):
+            os.remove(os.path.join(self.carpeta, nombre))
+        r = self.ejecutar(self.mes)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.leer()[0]["categoria"], "comida")
+        self.assertTrue(all(not f["presupuesto"] for f in self.leer()))
+
+    def test_monto_invalido_no_deja_planilla_ni_muestra_datos(self):
+        with open(self.movimientos, "a", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerow(["6", "2026-10-06", "Texto privado ficticio", "NaN", "CLP", "comida", "", "", "", ""])
+        r = self.ejecutar(self.mes)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("No se pudo leer", r.stderr)
+        self.assertNotIn("Texto privado ficticio", r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(self.archivo))
 
 
 if __name__ == "__main__":

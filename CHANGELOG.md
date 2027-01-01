@@ -6,6 +6,8 @@ Lo que cambia para quien usa Alcancía, en palabras simples. Cada versión, con 
 
 ## Sin publicar · Unreleased
 
+- Ejemplo nuevo para exportar un mes a una planilla local con categorías, totales por moneda y presupuestos, sin cambiar los datos de Alcancía. · *New example to export a month to a local spreadsheet with categories, per-currency totals and budgets, without changing Alcancía data.*
+
 ## 0.3.0 · 2026-11-09
 - Alcancía tiene el estilo nuevo de la familia: en el computador, barra lateral oscura y fondo cálido. En el celular, la barra de abajo queda igual. · *Alcancía has the family's new look: on the computer, a dark sidebar and a warm background. On the phone, the bottom bar stays the same.*
 

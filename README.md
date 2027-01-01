@@ -167,6 +167,12 @@ Todo vive en `~/Alcancia/` (en Windows, `C:\Users\<tú>\Alcancia`). Es un format
 | `.alcancia/config.json` | Ajustes. Entre ellos `inicio_mes`: `{"modo": "dia" \| "sueldo", "dia": 25}` (tu mes parte el día 1 o cuando llega tu sueldo; con `"auto": true` lo puso Alcancía al detectar tu sueldo y lo sigue ajustando, hasta que elijas otra cosa), `avisos` (`true` si quieres avisos de tus compromisos) y `uf`: `{"valor": 39500, "fecha": "AAAA-MM-DD", "variacion_mensual": 1.5}` (el valor de la UF que escribiste y cuánto puede variar al mes). |
 | `.alcancia/` | Ajustes de la app, `avisos.json` (qué avisos ya se mostraron), recetas descargadas o creadas por ti, `conexiones.json` (estado de cada conexión, sin llaves), `vigilar.json` (cartolas ya revisadas en Descargas) y `chat.json` (la conversación con Alcancía: los últimos 50 mensajes, ya sin RUT ni números de cuenta; «Borrar» la borra). Las llaves de las conexiones viven en el Llavero de tu sistema, nunca en esta carpeta. |
 
+### Exportar un mes a una planilla
+
+Desde el código de Alcancía: `python3 ejemplos/mes_a_planilla.py 2026-10` (agrega `--ingles` para CSV con coma y punto decimal). El ejemplo crea `alcancia-2026-10.csv` en la carpeta actual, con los movimientos, nombres de categorías, totales netos por categoría y moneda y los topes en su moneda. No mezcla divisas ni reproduce el mes de sueldo o las cuotas del Resumen: lee el archivo del mes calendario tal cual. Si faltan los nombres, conserva los ids. La planilla contiene datos privados y queda local; no se sobreescribe una existente.
+
+*Spreadsheet example: run `python3 ejemplos/mes_a_planilla.py 2026-10 --ingles` from the source checkout. It exports calendar-month transactions, category names, signed category totals by currency and corresponding budget limits to a local CSV. It does not combine currencies or apply the app's pay-period or installment calculations. Keep the private export safe; existing files are not overwritten.*
+
 ### Las tres cifras del Resumen
 <a id="tres-cifras"></a>
 - **Lo que tienes** (hoy): la suma de los saldos de tus cuentas. Para cada cuenta se usa el último saldo conocido (`cuentas.json`,
